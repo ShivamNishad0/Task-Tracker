@@ -2,9 +2,11 @@
   "type": "module",
   "name": "backend",
   "version": "1.0.0",
+  "auther": "Shivam Nishad",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "prod": "node server.js"
   },
   "author": "",
   "license": "ISC",

@@ -1,121 +1,180 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ClipboardCheck, LogOut, Settings, ChevronDown, Zap } from "lucide-react";
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  LogOut,
+  Settings,
+  ChevronDown,
+  Zap,
+  Menu,
+  User,
+  Moon,
+  Sun,
+  Search,
+} from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 
-
-const Navbar = ({ user={} , onLogout }) => {
-  const menuref = useRef(null)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const navigate = useNavigate(); 
-
-  
-
+const Navbar = ({ user = {}, onLogout, onOpenMobileMenu, onOpenCommandPalette }) => {
+  const menuRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { darkMode, toggleDarkMode } = useTheme();
 
   useEffect(() => {
-    const handleClickOutside =(event) => {
-      if(menuref.current && !menuref.current.contains(event.target)){
-        setMenuOpen(false)
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown",handleClickOutside)
-  },[])
-
-  const handleMenuToggle = () => {
-    setMenuOpen((prev) => !prev)
-
-  }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleLogout = () => {
-    setMenuOpen(false)
-    onLogout()
-  }
+    setMenuOpen(false);
+    onLogout?.();
+  };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-b-gray-200 font-sans">
-      <div className="flex items-center justify-between px-4 md:px-6 max-w-7xl mx-auto">
-        {/* LOGO */}
-        <div
-          className="flex items-center gap-2 cursor-pointer group"
-          onClick={() => navigate('/')}
-        >
-          <div className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-indigo-500 shadow-lg group-hover:shadow-purple-300/50 group-hover:scale-105 transition-all duration-200">
-            <Zap className="w-6 h-6 text-white" />
-            {/* Animated Ping Dot */}
-            <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-white rounded-full shadow-md animate-ping" />
-          </div>
+    <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+      <div className="h-full flex items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Left: Mobile Menu + Brand */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
 
-          <span className="text-2xl font-extrabold bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 bg-clip-text text-transparent tracking-wide">
-            Task Tracker
-          </span>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2.5 group focus:outline-none"
+          >
+            <div className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 shadow-md shadow-violet-500/20 group-hover:scale-105 transition-transform duration-200">
+              <Zap className="w-5 h-5 text-white" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-white dark:ring-slate-900" />
+            </div>
+            <div className="text-left">
+              <span className="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-violet-700 via-purple-600 to-fuchsia-600 dark:from-violet-400 dark:to-fuchsia-400 bg-clip-text text-transparent tracking-tight">
+                Task Tracker
+              </span>
+            </div>
+          </button>
         </div>
 
-        {/* Right Section - Profile / Settings */}
-        <div className="flex items-center gap-4">
+        {/* Right: Command Palette, Theme Toggle, Settings, User Dropdown */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           <button
-            className="p-2 text-gray-600 hover:text-purple-500 transition-colors duration-300 hover:bg-purple-50 rounded-full"
-            onClick={() => navigate("/profile")}
+            type="button"
+            onClick={onOpenCommandPalette}
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-xs font-medium border border-slate-200/80 dark:border-slate-700 transition-colors"
+            title="Command Palette (Ctrl+K)"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>Search...</span>
+            <kbd className="px-1.5 py-0.5 text-[10px] bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700">
+              ⌘K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            className="p-2 text-slate-500 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-slate-800 rounded-xl transition-colors"
+            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label="Toggle theme"
+          >
+            {darkMode ? (
+              <Sun className="w-5 h-5 text-amber-400" />
+            ) : (
+              <Moon className="w-5 h-5" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/profile')}
+            className="hidden sm:flex p-2 text-slate-500 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-violet-50 dark:hover:bg-slate-800 rounded-xl transition-colors"
+            title="Account Settings"
+            aria-label="Account Settings"
           >
             <Settings className="w-5 h-5" />
           </button>
 
-          {/* User Dropdown */}
-          <div ref={menuref} className="relative">
+          <div ref={menuRef} className="relative">
             <button
-              onClick={handleMenuToggle}
-              className="flex items-center gap-2 px-3 py-2 rounded-full cursor-pointer hover:bg-purple-50 transition-colors duration-300 border border-transparent hover:border-purple-200"
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-full hover:bg-slate-100/80 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all"
             >
-              <div className="relative">
+              <div className="relative shrink-0">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
-                    alt="Avatar"
-                    className="w-9 h-9 rounded-full shadow-sm"
+                    alt={user.name || 'User'}
+                    className="w-8 h-8 rounded-full object-cover ring-2 ring-violet-100 dark:ring-violet-900"
                   />
                 ) : (
-                  <div className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white font-semibold shadow-md">
-                    {user.name?.[0]?.toUpperCase() || "U"}
+                  <div className="w-8 h-8 flex items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white text-sm font-bold shadow-sm">
+                    {user.name?.[0]?.toUpperCase() || 'U'}
                   </div>
                 )}
-                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white animate-pulse" />
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
               </div>
 
-              <div className="text-left hidden md:block">
-                <p className="text-sm font-medium text-gray-800">{user.name}</p>
-                <p className="text-xs text-gray-500 font-normal">{user.email}</p>
+              <div className="text-left hidden sm:block max-w-[140px]">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate leading-tight">
+                  {user.name || 'User'}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate leading-tight">
+                  {user.email || ''}
+                </p>
               </div>
 
               <ChevronDown
-                className={`w-4 h-4 text-gray-500 transition-transform duration-300 ${
-                  menuOpen ? "rotate-180" : ""
+                className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                  menuOpen ? 'rotate-180 text-violet-600' : ''
                 }`}
               />
             </button>
 
             {menuOpen && (
-              <ul className="absolute top-14 right-0 w-56 bg-white rounded-2xl shadow-xl border border-purple-100 z-50 overflow-hidden animate-fadeIn">
-                <li className="p-2">
+              <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 py-2 z-50 animate-fadeIn">
+                <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800 sm:hidden">
+                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                    {user.name || 'User'}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {user.email || ''}
+                  </p>
+                </div>
+
+                <div className="p-1.5 space-y-0.5">
                   <button
+                    type="button"
                     onClick={() => {
-                      setMenuOpen(false)
-                      navigate("/profile")
+                      setMenuOpen(false);
+                      navigate('/profile');
                     }}
-                    className="w-full px-4 py-2.5 text-left hover:bg-purple-50 text-sm text-gray-700 transition-colors flex items-center gap-2 group" role='menuitem'
+                    className="w-full px-3 py-2 text-left rounded-xl hover:bg-violet-50 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-violet-700 dark:hover:text-violet-400 transition-colors flex items-center gap-2.5"
                   >
-                    <Settings className="w-4 h-4 text-gray-700" />
-                    Profile Settings
+                    <User className="w-4 h-4 text-slate-400" />
+                    Profile & Security
                   </button>
-                </li>
-                <li className="p-2">
+
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-red-50 text-red-600"
+                    className="w-full px-3 py-2 text-left rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/50 text-sm font-medium text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2.5"
                   >
                     <LogOut className="w-4 h-4" />
-                    Logout
+                    Sign Out
                   </button>
-                </li>
-              </ul>
+                </div>
+              </div>
             )}
           </div>
         </div>

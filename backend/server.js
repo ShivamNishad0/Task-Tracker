@@ -6,6 +6,7 @@ import authMiddleware from './middleware/auth.js'
 import cron from 'node-cron'
 import userRouter from './routes/userRoute.js'
 import taskRouter from './routes/taskRoute.js'
+import expenseRouter from './routes/expenseRoute.js'
 import passport from 'passport'
 import session from 'express-session'
 import './config/passport.js'
@@ -31,6 +32,7 @@ app.get('/', (req, res) => {
 })
 app.use('/api/user', userRouter);
 app.use('/api/tasks', taskRouter);
+app.use('/api/expenses', expenseRouter);
 
 
 app.listen(PORT, () => {

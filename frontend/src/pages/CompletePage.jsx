@@ -1,145 +1,96 @@
-import React, { useState, useMemo } from 'react'
-import { CT_CLASSES, SORT_OPTIONS } from '../assets/dummy'
-import { useOutlet, useOutletContext } from 'react-router-dom'
-import { CheckCircle2, Filter } from 'lucide-react';
-import TaskItem from '../components/TaskItem'
+import React, { useState, useMemo } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { CheckCircle2, ArrowUpDown } from 'lucide-react';
+import TaskItem from '../components/TaskItem';
+import { isTaskCompleted, sortTasks } from '../utils/taskUtils';
 
+const SORT_OPTIONS = [
+  { id: 'newest', label: 'Newest' },
+  { id: 'oldest', label: 'Oldest' },
+  { id: 'priority', label: 'Priority' },
+];
 
 const CompletePage = () => {
-  const {tasks, refreshTasks} = useOutletContext()
-  const [sortBy, setSortBy] = useState('newest')
+  const { tasks = [], refreshTasks = () => {}, onLogout } =
+    useOutletContext() || {};
+  const [sortBy, setSortBy] = useState('newest');
 
-  console.log("Tasks from context:", tasks); 
-
-  const sortedCompletedTask = useMemo(() => {
-    return tasks
-    .filter(task => [true,1,'yes'].includes(
-      typeof task.completed ==='string' ? task.completed.toLowerCase()
-      :task.completed
-    ))
-
-    .sort((a,b) => {
-      switch(sortBy) {
-        case 'newest':
-          return new Date(b.createdAt) - new Date(a.createdAt)
-        case 'oldest':
-          return new Date(a.createdAt) - new Date(b.createdAt)
-        case 'priority': {
-          const order ={high:3,medium:2,low:1};
-          return order[b.priority?.toLowerCase()] - order[a.priority?.toLowerCase()]
-        }
-        default:
-          return 0
-          
-      }
-    })
-    
-  },[tasks,sortBy])
-
+  const completedTasks = useMemo(() => {
+    const filtered = tasks.filter(isTaskCompleted);
+    return sortTasks(filtered, sortBy);
+  }, [tasks, sortBy]);
 
   return (
-    
-    <div className={CT_CLASSES.page}>
+    <div className="space-y-6">
       {/* Header */}
-      <div className={CT_CLASSES.header}>
-        <div className={CT_CLASSES.titleWrapper}>
-          <h1 className={CT_CLASSES.title}>
-            <CheckCircle2 className='text-purple-500 w-5 h-5 md:w-6 md:h-6' />
-            <span className='truncate'>
-               Completed Tasks
-            </span>
-
-          </h1>
-          <p className={CT_CLASSES.subtitle}>
-            {sortedCompletedTask.length} task{sortedCompletedTask.length !== 1 && 's'}{' '}
-            marked as complete
-
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Completed Tasks
+            </h1>
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {completedTasks.length} task
+            {completedTasks.length !== 1 ? 's' : ''} marked as complete
           </p>
-
         </div>
+
         {/* Sort Controls */}
-        <div className={CT_CLASSES.sortContainer}>
-          <div className={CT_CLASSES.sortBox}>
-            <div className={CT_CLASSES.filterLabel}>
-              <Filter className='w-4 h-4 text-purple-500' />
-              <span className='text-xs md:text-sm'>Sort by:
-
-              </span>
-
-            </div>
-            {/* Mobile Dropdown */}
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)}
-            className={CT_CLASSES.select}>
-              {SORT_OPTIONS.map(opt => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                  {opt.id === 'newest' ? 'First' : ''}
-                </option>
-              ))}
-            </select>
-            {/* Desktop Button */}
-
-            <div className={CT_CLASSES.btnGroup}>
-              {SORT_OPTIONS.map(opt => (
-                <button key={opt.id} onClick={() => setSortBy(opt.id)}
-                className={[
-                  CT_CLASSES.btnBase,
-                  sortBy === opt.id ? CT_CLASSES.btnActive : CT_CLASSES.btnInactive
-                ].join(" ")}>
-                  {opt.icon}
-                  {opt.label}
-
-                </button>
-              ))}
-
-            </div>
-
-
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+            <ArrowUpDown className="w-3.5 h-3.5" />
+            Sort:
+          </span>
+          <div className="flex items-center gap-1.5">
+            {SORT_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSortBy(opt.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                  sortBy === opt.id
+                    ? 'bg-violet-600 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
-
         </div>
-
-
       </div>
-      {/* Tasks Lists */}
 
-      <div className={CT_CLASSES.list}>
-        {sortedCompletedTask.length === 0 ? (
-          <div className={CT_CLASSES.emptyState} >
-            <div className={CT_CLASSES.emptyIconWrapper}>
-              <CheckCircle2 className='w-6 h-6 md:w-8 md:h-8 text-purple-500' /> 
-
-
+      {/* Task List */}
+      <div className="space-y-3">
+        {completedTasks.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-10 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center mx-auto mb-3">
+              <CheckCircle2 className="w-7 h-7" />
             </div>
-            <h3 className={CT_CLASSES.emptyTitle}>
-              No Completed tasks yet !
-
+            <h3 className="text-base font-bold text-slate-800 dark:text-white">
+              No completed tasks yet
             </h3>
-            <p className={CT_CLASSES.emptyText}>
-              Complete some tasks and they'll appear here
-
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Complete some tasks and they will appear here.
             </p>
-
           </div>
-        ):(
-          sortedCompletedTask.map(task => (
-            <TaskItem key={task._id ||task.id}
-            task={task}
-            onRefresh={refreshTasks}
-            showCompleteCheckbox={false}
-            className='opacity-90 hover:opacity-100 transition-opacity text-sm md:text-base' />
-             
+        ) : (
+          completedTasks.map((task) => (
+            <TaskItem
+              key={task._id}
+              task={task}
+              onRefresh={refreshTasks}
+              onLogout={onLogout}
+            />
           ))
         )}
-
       </div>
-
-      
-
-
     </div>
-  )
-}
+  );
+};
 
-export default CompletePage
- 
+export default CompletePage;

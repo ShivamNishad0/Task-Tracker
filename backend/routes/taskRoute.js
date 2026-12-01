@@ -7,7 +7,8 @@ import { getTasks,
     updateTask,
     deleteTask,
     chatbotQuery,
-    getTaskSuggestions
+    getTaskSuggestions,
+    generateSubtasks
  } from '../controllers/taskController.js';
 
 
@@ -24,6 +25,9 @@ taskRouter.route('/chatbot/query')
 
 taskRouter.route('/chatbot/suggestions')
 .get(authMiddleware, getTaskSuggestions);
+
+taskRouter.route('/ai/subtasks')
+.post(authMiddleware, generateSubtasks);
 
 taskRouter.route('/:id/gp')
 .get(authMiddleware,getTaskById)

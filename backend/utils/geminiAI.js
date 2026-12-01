@@ -132,3 +132,35 @@ export const generalChatWithHistory = async (userQuery, history = []) => {
         throw new Error('Failed to process general query with history');
     }
 };
+
+export const generateSubtasksAI = async (title, description = '') => {
+    const buildFallback = () => [
+        { title: `Outline scope & requirements for "${title}"`, completed: false },
+        { title: `Complete core work for "${title}"`, completed: false },
+        { title: `Review and finalize "${title}"`, completed: false },
+    ];
+
+    try {
+        if (!process.env.GEMINI_API_KEY) return buildFallback();
+        const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+        const prompt = `Break down the following task into 3 to 5 short, actionable subtasks. Return ONLY a JSON array of strings, nothing else.
+
+Task Title: ${title}
+Description: ${description || 'None'}`;
+
+        const result = await model.generateContent(prompt);
+        const text = result.response.text().trim();
+        const jsonMatch = text.match(/\[[\s\S]*\]/);
+        if (!jsonMatch) return buildFallback();
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (!Array.isArray(parsed) || parsed.length === 0) return buildFallback();
+
+        return parsed.slice(0, 5).map((item) => ({
+            title: String(item).trim(),
+            completed: false,
+        })).filter((s) => s.title);
+    } catch (error) {
+        console.error('Gemini subtask generation fallback:', error.message);
+        return buildFallback();
+    }
+};

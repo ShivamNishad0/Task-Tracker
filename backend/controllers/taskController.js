@@ -1,30 +1,36 @@
 import Task from "../middleware/taskModel.js";
-import { analyzeTask, generateTaskSuggestions, generalChat, generalChatWithHistory } from "../utils/geminiAI.js";
+import { analyzeTask, generateTaskSuggestions, generalChat, generalChatWithHistory, generateSubtasksAI } from "../utils/geminiAI.js";
 
 const normalizeCompleted = (val) => {
   if (typeof val === 'boolean') return val;
-  if (typeof val === 'string') return val.toLowerCase() === 'true';
+  if (typeof val === 'string') {
+    const low = val.toLowerCase().trim();
+    return low === 'true' || low === 'completed' || low === 'yes';
+  }
   if (typeof val === 'number') return val === 1;
   return false;
 };
 
 export async function createTask(req, res) {
     try {
-        const { title, description, priority ,dueDate, completed } = req.body;
+        const { title, description, priority, dueDate, completed, category, status, subtasks } = req.body;
+        const isDone = normalizeCompleted(completed) || status === 'done';
         const task = new Task({
             title,
             description,
-            priority,
+            priority: priority || 'Medium',
+            category: category || 'General',
+            status: isDone ? 'done' : (status || 'todo'),
+            subtasks: Array.isArray(subtasks) ? subtasks : [],
             dueDate,
-            // completed:completed==='yes' || completed===true,
-            completed: normalizeCompleted(completed),
-            owner: req.user._id // Assuming req.user is set by auth middleware
+            completed: isDone,
+            owner: req.user._id
         });
         const saved = await task.save();
         res.status(201).json({ success: true, task: saved });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
-    }   
+    }
 };
 
 //get all tasks for a user
@@ -60,10 +66,12 @@ export const updateTask = async (req, res) => {
         const data = {...req.body};
         if (data.completed !== undefined) {
             data.completed = normalizeCompleted(data.completed);
+            if (data.status === undefined) {
+                data.status = data.completed ? 'done' : 'todo';
+            }
+        } else if (data.status !== undefined) {
+            data.completed = data.status === 'done';
         }
-        // if (data.completed!==undefined) {
-        //     data.completed = data.completed==='yes' || data.completed===true;
-        // }
         const updated=await Task.findOneAndUpdate(
             { _id: req.params.id, owner: req.user._id },
             data,
@@ -160,6 +168,20 @@ export const getTaskSuggestions = async (req, res) => {
     } catch (error) {
         console.error('Task suggestions error:', error);
         res.status(500).json({ success: false, message: 'Failed to generate task suggestions' });
+    }
+};
+
+export const generateSubtasks = async (req, res) => {
+    try {
+        const { title, description } = req.body;
+        if (!title || !title.trim()) {
+            return res.status(400).json({ success: false, message: 'Task title is required' });
+        }
+        const subtasks = await generateSubtasksAI(title.trim(), description || '');
+        res.status(200).json({ success: true, subtasks });
+    } catch (error) {
+        console.error('Generate subtasks error:', error);
+        res.status(500).json({ success: false, message: 'Failed to generate subtasks' });
     }
 };
 
