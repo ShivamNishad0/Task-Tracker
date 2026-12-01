@@ -10,7 +10,7 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://task-expense-hub-1796126252.netlify.app)
 
 ### 🚀 Live Demo
-- **Live App (Frontend)**: [https://task-expense-hub-1796126252.netlify.app](https://task-expense-hub-1796126252.netlify.app)
+- **Live App (Frontend)**: [https://trackerprojectt.netlify.app/](https://trackerprojectt.netlify.app/app)
 - **Live API (Backend)**: [https://task-tracker-xezj.onrender.com](https://task-tracker-xezj.onrender.com)
 
 ---
