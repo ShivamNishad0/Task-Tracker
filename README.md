@@ -1,354 +1,209 @@
-# 📝 Task-Tracker
+# ⚡ Task & Expense Tracker
 
-> A modern, full-stack task management application built with Node.js and React, featuring AI-powered chatbot assistance
+> A modern, full-stack **Task & Expense Management** web application built with **React (Vite + Tailwind CSS)**, **Node.js / Express**, **MongoDB**, **Recharts**, and **Google Gemini AI**.
 
 [![Node.js](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://task-expense-hub-1796126252.netlify.app)
+
+### 🚀 Live Demo
+- **Live App (Frontend)**: [https://task-expense-hub-1796126252.netlify.app](https://task-expense-hub-1796126252.netlify.app)
+- **Live API (Backend)**: [https://task-tracker-xezj.onrender.com](https://task-tracker-xezj.onrender.com)
+
+---
 
 ## ✨ Features
 
-### Core Functionality
-- 📋 **Task Management**: Create, read, update, and delete tasks with priority levels
-- 👤 **User Authentication**: Secure login and signup with JWT tokens
-- 🎯 **Clean UI**: Intuitive and responsive user interface
-- 📱 **Mobile-Friendly**: Fully responsive design for all devices
-- 🔒 **Secure API**: Protected backend with authentication middleware
+### 📋 Task Management
+- **List & Kanban Board Views**: Toggle between a filterable list view and a drag-and-drop Kanban board (*To Do*, *In Progress*, *Done*).
+- **Priorities, Categories & Due Dates**: Organize tasks with `Low` / `Medium` / `High` priorities, category tags (`Work`, `Personal`, `Study`, `Urgent`, `General`), and overdue/today badges.
+- **Subtasks & Checklists**: Expandable step-by-step checklists with completion progress per task.
+- **Today's Focus Card**: Automatically surfaces your top 3 urgent/high-priority pending tasks.
 
-### AI-Powered Features
-- 🤖 **AI Chatbot**: Get help with tasks using Google Gemini AI
-- 🔍 **Task Query**: Search and analyze tasks with natural language
-- 📝 **Guidance Generation**: Receive step-by-step task completion guidance
-- 💡 **Smart Suggestions**: Get recommendations for similar tasks
-- 💬 **Interactive Chat**: Conversational interface with task details
+### 💰 Expense Tracking & Analytics
+- **Expense CRUD**: Log, edit, filter, and delete expenses across `Food`, `Travel`, `Bills`, `Entertainment`, and `Other`.
+- **Monthly Budget Tracker**: Set a monthly budget and monitor total spent, remaining allowance, and transaction counts.
+- **Interactive Charts (Recharts)**: Budget Donut chart, Category Distribution Pie chart, and Monthly Spending Bar chart at `/expenses/charts`.
 
-## 🚀 Quick Start
+### 🤖 AI-Powered Capabilities
+- **AI Subtask Generator**: Break down any task into 3–5 actionable steps in one click using Google Gemini (`POST /api/tasks/ai/subtasks`).
+- **AI Task Assistant Chatbot**: Conversational drawer accessible across all pages for task queries, analysis, and productivity tips.
+- **Smart Dual-Intent Quick-Add**: Type natural language like `"Submit report tomorrow high #work"` (creates a **Task**) or `"$25 lunch #food"` (creates an **Expense**) — intent is auto-detected as you type.
 
-### Prerequisites
+### 🎨 UX, Productivity & Performance
+- **Unified Create Modal (`+ Create`)**: Tabbed modal to create either a **Task** or an **Expense** from anywhere.
+- **Dark / Light Mode**: Persistent theme toggle in the navbar.
+- **Command Palette (`Ctrl+K` / `⌘K`) & Shortcuts**: Quick navigation, task search, theme switch, `N` for New, `/` for Search.
+- **Workspace Pulse & 7-Day Activity**: Live task completion rate, spending summary, and 7-day activity bar chart.
+- **Route Code-Splitting**: Lazy-loaded routes and vendor chunks via Vite for fast initial page loads.
 
-Before you begin, ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (v14 or higher)
-- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- [MongoDB](https://www.mongodb.com/) (local or cloud instance)
+---
 
-## ⚙️ Installation & Setup
+## 🛠️ Tech Stack
 
-### 🔧 Backend Setup
+### Frontend
+- **React 19** + **Vite 7**
+- **Tailwind CSS v4** (with Dark Mode support)
+- **React Router DOM v7**
+- **Recharts** (Expense & Budget visualizations)
+- **Axios** (Centralized API client with JWT interceptor)
+- **Lucide React**, **date-fns**, **React Toastify**
 
-1. **Navigate to the backend directory**
-   ```bash
-   cd backend
-   ```
+### Backend
+- **Node.js** + **Express 5**
+- **MongoDB** + **Mongoose**
+- **JWT (`jsonwebtoken`)** + **bcrypt** (Authentication)
+- **Google Generative AI (`@google/generative-ai`)**
 
-2. **Create environment variables**
-   
-   Create a `.env` file in the `backend` folder:
-   ```env
-   MONGO_URI=<your-mongodb-connection-string>
-   PORT=4000
-   ```
-   
-   > 💡 **Tip:** You can get a free MongoDB URI from [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-
-3. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-4. **Add start script**
-   
-   Ensure your `package.json` includes this script under `"scripts"`:
-   ```json
-   {
-     "scripts": {
-       "start": "nodemon server.js"
-     }
-   }
-   ```
-
-5. **Start the backend server**
-   ```bash
-   npm start
-   ```
-   
-   ✅ **Backend is now running!** The server will start on the port specified in your `.env` file.
-
-### ⚛️ Frontend Setup
-
-1. **Navigate to the frontend directory**
-   ```bash
-   cd frontend
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-   
-   ✅ **Frontend is now running!** Open your browser and go to `http://localhost:5173`
-
-## 🚀 Deployment
-
-### Frontend Deployment (Netlify)
-
-1. **Connect to Netlify**
-   - Push your code to GitHub
-   - Connect your repository to [Netlify](https://netlify.com)
-   - Set build settings:
-     - **Base directory:** `frontend`
-     - **Build command:** `npm run build`
-     - **Publish directory:** `dist`
-
-2. **Environment Variables**
-   - Add `VITE_API_BASE_URL` with your backend URL (e.g., `https://your-backend.onrender.com`)
-
-### Backend Deployment (Render/Heroku)
-
-1. **Using Render (Recommended)**
-   - Connect your GitHub repo to [Render](https://render.com)
-   - Create a new Web Service
-   - Set build/runtime settings:
-     - **Root Directory:** `backend`
-     - **Build Command:** `npm install`
-     - **Start Command:** `npm start`
-
-2. **Environment Variables for Backend**
-   ```
-   MONGO_URI=your_mongodb_connection_string
-   PORT=4000
-   JWT_SECRET=your_jwt_secret
-   GEMINI_API_KEY=your_gemini_api_key
-   ```
-
-### Docker Deployment (Alternative)
-
-If you prefer containerized deployment:
-
-1. **Build and run with Docker Compose** (if you have a compose file)
-   ```bash
-   docker-compose up --build
-   ```
-
-2. **Manual Docker deployment**
-   - Build backend: `docker build -f docker/backend.Dockerfile -t task-tracker-backend .`
-   - Build frontend: `docker build -f docker/frontend.Dockerfile -t task-tracker-frontend .`
-   - Run containers with appropriate environment variables
-
-## 🎉 You're All Set!
-
-Your Task-Tracker application is now up and running locally!
-
-- 🖥️ **Frontend:** `http://localhost:5173`
-- 🔌 **Backend API:** `http://localhost:4000` (or your custom port)
-
-For production deployment, follow the deployment guide above.
+---
 
 ## 📂 Project Structure
 
-```
-task-tracker/
+```text
+Task-Tracker/
 ├── backend/
 │   ├── config/
 │   │   ├── db.js
 │   │   └── passport.js
 │   ├── controllers/
+│   │   ├── expenseController.js
 │   │   ├── taskController.js
 │   │   └── userController.js
 │   ├── middleware/
 │   │   ├── auth.js
+│   │   ├── expenseModel.js
 │   │   └── taskModel.js
 │   ├── models/
 │   │   └── userModel.js
 │   ├── routes/
+│   │   ├── expenseRoute.js
 │   │   ├── taskRoute.js
 │   │   └── userRoute.js
 │   ├── utils/
 │   │   └── geminiAI.js
-│   ├── server.js
 │   ├── package.json
-│   ├── .env
-│   └── .gitignore
+│   └── server.js
 ├── frontend/
 │   ├── src/
-│   │   ├── assets/
+│   │   ├── api/
+│   │   │   └── client.js
 │   │   ├── components/
 │   │   │   ├── Chatbot.jsx
+│   │   │   ├── CommandPalette.jsx
+│   │   │   ├── ExpenseItem.jsx
+│   │   │   ├── ExpenseModel.jsx
+│   │   │   ├── KanbanBoard.jsx
 │   │   │   ├── Layout.jsx
 │   │   │   ├── Login.jsx
+│   │   │   ├── Navbar.jsx
 │   │   │   ├── Profile.jsx
+│   │   │   ├── Sidebar.jsx
 │   │   │   ├── SignUp.jsx
 │   │   │   ├── TaskItem.jsx
-│   │   │   └── TaskModel.jsx
+│   │   │   ├── TaskModel.jsx
+│   │   │   └── UnifiedCreateModal.jsx
+│   │   ├── context/
+│   │   │   └── ThemeContext.jsx
 │   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── PendingPage.jsx
 │   │   │   ├── CompletePage.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── ExpenseChartPage.jsx
+│   │   │   ├── ExpensesPage.jsx
+│   │   │   ├── PendingPage.jsx
 │   │   │   ├── PrivacyPolicy.jsx
 │   │   │   └── TermsOfService.jsx
+│   │   ├── utils/
+│   │   │   └── taskUtils.js
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
-│   ├── package.json
-│   ├── vite.config.js
+│   ├── index.html
 │   ├── netlify.toml
-│   └── .gitignore
-├── docker/
-│   ├── backend.Dockerfile
-│   ├── frontend.Dockerfile
-│   └── nginx.conf
+│   ├── package.json
+│   └── vite.config.js
+├── render.yaml
 └── README.md
 ```
 
-## 🛠️ Tech Stack
+---
 
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **MongoDB** - Database
-- **Mongoose** - MongoDB object modeling
-- **JWT** - Authentication
-- **Google Gemini AI** - AI-powered assistance
+## 🚀 Local Setup
 
-### Frontend
-- **React** - UI library
-- **Vite** - Build tool
-- **TailwindCSS** - Utility-first CSS framework
-- **React Router DOM** - Client-side routing
-- **Lucide React** - Beautiful icons library
-- **React-Toastify** - Toast notifications
-- **Axios** - HTTP client
+### Prerequisites
+- **Node.js** (v18+ recommended)
+- **MongoDB** (MongoDB Atlas M0 free tier or local instance)
+- **Google Gemini API Key** (from Google AI Studio)
 
-## 📡 API Documentation
-
-### Authentication
-All task endpoints require authentication. Include the JWT token in the Authorization header:
+### 1. Backend Setup
+```bash
+cd backend
+npm install
 ```
-Authorization: Bearer <your_jwt_token>
+Create `backend/.env`:
+```env
+MONGO_URI=your_mongodb_connection_string
+PORT=4000
+JWT_SECRET=your_jwt_secret
+SESSION_SECRET=your_session_secret
+GEMINI_API_KEY=your_gemini_api_key
 ```
-
-### User Endpoints
-- `POST /api/user/register` - Register a new user
-- `POST /api/user/login` - Login user
-
-### Task Endpoints
-- `GET /api/tasks/gp` - Get all tasks for authenticated user
-- `POST /api/tasks/gp` - Create a new task
-- `GET /api/tasks/:id/gp` - Get task by ID
-- `PUT /api/tasks/:id/gp` - Update task by ID
-- `DELETE /api/tasks/:id/gp` - Delete task by ID
-
-### AI Chatbot Endpoints
-- `POST /api/tasks/chatbot/query` - Query tasks with AI analysis
-  - Body: `{ "query": "string", "history": [...] }`
-- `GET /api/tasks/chatbot/suggestions` - Get AI-generated task suggestions
-
-### Request/Response Examples
-
-**Create Task:**
-```json
-POST /api/tasks/gp
-{
-  "title": "Complete project",
-  "description": "Finish the React app",
-  "priority": "high",
-  "completed": "pending"
-}
+Start the backend:
+```bash
+npm start        # Development (nodemon)
+npm run prod     # Production (node server.js)
 ```
 
-**Chatbot Query:**
-```json
-POST /api/tasks/chatbot/query
-{
-  "query": "Help me with my project task",
-  "history": []
-}
+### 2. Frontend Setup
+```bash
+cd frontend
+npm install
 ```
-
-## 🔧 Available Scripts
-
-### Backend
-- `npm start` - Start the server with nodemon
-- `npm run dev` - Start in development mode
-
-### Frontend
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-
-
-## 🤖 AI Chatbot Usage
-
-The AI chatbot helps you manage and understand your tasks better:
-
-1. **Access the Chatbot**: Click the floating chat button on the Dashboard
-2. **Ask Questions**: Type natural language queries about your tasks
-3. **Get Help**: Receive step-by-step guidance, task analysis, and suggestions
-
-### Example Interactions
-- *"Help me complete my project task"*
-- *"What tasks do I have pending?"*
-- *"Give me tips for better task management"*
-
-### Setup Requirements
-- Add `GEMINI_API_KEY` to your backend `.env` file
-- Get the API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-- Ensure backend has `@google/generative-ai` installed
-
-## 🧪 Testing
-
-1. **Local Testing**:
-   - Start backend: `cd backend && npm start`
-   - Start frontend: `cd frontend && npm run dev`
-   - Create sample tasks and test the chatbot
-
-2. **API Testing**:
-   - Use tools like Postman to test endpoints
-   - Include JWT token in Authorization header
-
-## 🔧 Troubleshooting
-
-### Common Issues
-- **API Key Errors**: Verify `GEMINI_API_KEY` is set correctly
-- **Authentication Failures**: Check JWT token validity
-- **No Tasks Found**: Ensure tasks exist and match query terms
-- **AI Response Issues**: Check Gemini API quota and network connectivity
-- **Build Errors**: Ensure all dependencies are installed
-
-### Getting Help
-- Check console logs for detailed error messages
-- Verify environment variables are loaded
-- Test API endpoints individually
-
-
-## 🤝 Contributing
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📧 Support
-
-If you have any questions or need help, feel free to:
-- Open an issue
-- Contact the maintainers
-- Check the documentation
+Create `frontend/.env`:
+```env
+VITE_API_BASE_URL=http://localhost:4000
+```
+Start the frontend:
+```bash
+npm run dev      # http://localhost:5173
+```
 
 ---
 
-<div align="center">
-  <p>Made with ❤️ for developers who love clean code</p>
-  
-  ⭐ **Star this repo if you found it helpful!** ⭐
-</div>
+## 📡 API Endpoints
+
+All `/api/tasks/*` and `/api/expenses/*` endpoints require `Authorization: Bearer <token>`.
+
+### User (`/api/user`)
+- `POST /api/user/register` — Register a new user
+- `POST /api/user/login` — Login and receive JWT
+- `GET /api/user/me` — Get authenticated user profile
+- `PUT /api/user/profile` — Update profile details
+- `PUT /api/user/password` — Change password
+
+### Tasks & AI (`/api/tasks`)
+- `GET /api/tasks/gp` — Get all tasks for authenticated user
+- `POST /api/tasks/gp` — Create a task (`title`, `description`, `priority`, `category`, `status`, `subtasks`, `dueDate`, `completed`)
+- `GET /api/tasks/:id/gp` — Get task by ID
+- `PUT /api/tasks/:id/gp` — Update task by ID
+- `DELETE /api/tasks/:id/gp` — Delete task by ID
+- `POST /api/tasks/ai/subtasks` — Generate AI subtasks from `{ title, description }`
+- `POST /api/tasks/chatbot/query` — Query tasks with Gemini AI `{ query, history }`
+- `GET /api/tasks/chatbot/suggestions` — Get AI task management suggestions
+
+### Expenses (`/api/expenses`)
+- `GET /api/expenses/gp` — Get all expenses (supports `?category=&startDate=&endDate=`)
+- `POST /api/expenses/gp` — Create an expense (`amount`, `category`, `date`, `note`)
+- `GET /api/expenses/:id/gp` — Get expense by ID
+- `PUT /api/expenses/:id/gp` — Update expense by ID
+- `DELETE /api/expenses/:id/gp` — Delete expense by ID
+- `GET /api/expenses/summary` — Aggregated spending summary by total, category, and month
+
+---
+
+## ☁️ Free-Tier Deployment
+
+- **Backend (Render)**: Configured via [render.yaml](render.yaml) (`Root Directory: backend`, `Build Command: npm install`, `Start Command: npm run prod`).
+- **Frontend (Netlify)**: Configured via [frontend/netlify.toml](frontend/netlify.toml) (`Base directory: frontend`, `Build command: npm run build`, `Publish directory: dist`, with SPA redirect `/* -> /index.html`). Set `VITE_API_BASE_URL` to your Render backend URL.
