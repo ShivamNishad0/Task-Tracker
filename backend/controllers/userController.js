@@ -1,4 +1,5 @@
 import userModel from "../models/userModel.js"
+import crypto from "crypto"
 import bcrypt from "bcrypt"
 import validator from "validator"
 import jwt from "jsonwebtoken"
@@ -251,4 +252,40 @@ export function googleAuthCallback(req, res, next) {
       res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:3000'}/?token=${token}`);
     });
   })(req, res, next);
+}
+
+// ======================= Email Webhook Token =======================
+export async function getWebhookToken(req, res) {
+  try {
+    const user = await userModel.findById(req.user._id || req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    if (!user.emailWebhookToken) {
+      user.emailWebhookToken = crypto.randomBytes(24).toString("hex");
+      await user.save();
+    }
+    res.status(200).json({ success: true, webhookToken: user.emailWebhookToken });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}
+
+export async function regenerateWebhookToken(req, res) {
+  try {
+    const token = crypto.randomBytes(24).toString("hex");
+    const user = await userModel.findByIdAndUpdate(
+      req.user._id || req.user.id,
+      { emailWebhookToken: token },
+      { new: true }
+    );
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    res.status(200).json({ success: true, webhookToken: user.emailWebhookToken });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
 }

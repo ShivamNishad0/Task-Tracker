@@ -8,10 +8,12 @@ import {
   PiggyBank,
   Receipt,
   PieChart,
+  Mail,
 } from 'lucide-react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import ExpenseItem from '../components/ExpenseItem';
 import ExpenseModel from '../components/ExpenseModel';
+import BankSyncModal from '../components/BankSyncModal';
 
 const CATEGORIES = ['All', 'Food', 'Travel', 'Bills', 'Entertainment', 'Other'];
 
@@ -24,6 +26,7 @@ const ExpensesPage = () => {
   const navigate = useNavigate();
 
   const [showModal, setShowModal] = useState(false);
+  const [showSyncModal, setShowSyncModal] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [budget, setBudget] = useState(
@@ -82,7 +85,15 @@ const ExpensesPage = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setShowSyncModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-900/50 text-sm font-semibold transition-colors"
+          >
+            <Mail className="w-4 h-4" />
+            Bank Mail Sync
+          </button>
           <button
             type="button"
             onClick={() => navigate('/expenses/charts')}
@@ -271,6 +282,12 @@ const ExpensesPage = () => {
         onClose={() => setShowModal(false)}
         onSave={() => refreshExpenses()}
         onLogout={onLogout}
+      />
+
+      <BankSyncModal
+        isOpen={showSyncModal}
+        onClose={() => setShowSyncModal(false)}
+        onImported={() => refreshExpenses()}
       />
     </div>
   );

@@ -9,7 +9,9 @@ import {
   updatePassword,
  getUserProfile,
  googleAuth,
- googleAuthCallback
+ googleAuthCallback,
+ getWebhookToken,
+ regenerateWebhookToken
 } from "../controllers/userController.js";
 
 import authMiddleware from "../middleware/auth.js";
@@ -28,5 +30,7 @@ userRouter.get('/me', authMiddleware, getCurrentUser);
 userRouter.put('/profile', authMiddleware, updateUserProfile);
 userRouter.put('/password', authMiddleware, updatePassword);
 userRouter.put('/profile/:id', authMiddleware, getUserProfile);
+userRouter.get('/webhook-token', authMiddleware, getWebhookToken);
+userRouter.post('/webhook-token/regenerate', authMiddleware, regenerateWebhookToken);
 
 export default userRouter;

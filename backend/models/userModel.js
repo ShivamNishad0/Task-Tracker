@@ -26,6 +26,12 @@ const userSchema = new mongoose.Schema({
         required: false,
         unique: true,
         sparse: true
+    },
+    emailWebhookToken: {
+        type: String,
+        required: false,
+        unique: true,
+        sparse: true
     }
 });
 

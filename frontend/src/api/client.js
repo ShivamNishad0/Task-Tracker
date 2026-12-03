@@ -27,6 +27,9 @@ export const authAPI = {
   getMe: () => apiClient.get('/api/user/me'),
   updateProfile: (payload) => apiClient.put('/api/user/profile', payload),
   updatePassword: (payload) => apiClient.put('/api/user/password', payload),
+  getWebhookToken: () => apiClient.get('/api/user/webhook-token'),
+  regenerateWebhookToken: () =>
+    apiClient.post('/api/user/webhook-token/regenerate'),
 };
 
 export const tasksAPI = {
@@ -46,6 +49,7 @@ export const expensesAPI = {
   update: (id, payload) => apiClient.put(`/api/expenses/${id}/gp`, payload),
   remove: (id) => apiClient.delete(`/api/expenses/${id}/gp`),
   getSummary: () => apiClient.get('/api/expenses/summary'),
+  importEmail: (payload) => apiClient.post('/api/expenses/import-email', payload),
 };
 
 export default apiClient;

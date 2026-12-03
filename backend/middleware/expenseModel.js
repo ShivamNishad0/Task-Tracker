@@ -24,11 +24,22 @@ const expenseSchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
+  source: {
+    type: String,
+    enum: ["manual", "email"],
+    default: "manual",
+  },
+  externalId: {
+    type: String,
+    default: null,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
   },
 });
+
+expenseSchema.index({ owner: 1, externalId: 1 }, { sparse: true });
 
 const Expense =
   mongoose.models.Expense || mongoose.model("Expense", expenseSchema);

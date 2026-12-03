@@ -58,6 +58,11 @@ const ExpenseItem = ({ expense, onRefresh, onLogout }) => {
               >
                 {expense.category}
               </span>
+              {expense.source === 'email' && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800">
+                  Auto-Synced
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400 flex-wrap">

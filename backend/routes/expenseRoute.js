@@ -7,6 +7,8 @@ import {
   updateExpense,
   deleteExpense,
   getSummary,
+  importExpenseFromEmail,
+  webhookImportExpense,
 } from "../controllers/expenseController.js";
 
 const expenseRouter = express.Router();
@@ -17,6 +19,8 @@ expenseRouter
   .post(authMiddleware, createExpense);
 
 expenseRouter.route("/summary").get(authMiddleware, getSummary);
+expenseRouter.route("/import-email").post(authMiddleware, importExpenseFromEmail);
+expenseRouter.route("/webhook/email").post(webhookImportExpense);
 
 expenseRouter
   .route("/:id/gp")
