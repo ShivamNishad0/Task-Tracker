@@ -220,7 +220,7 @@ const Layout = ({ user = {}, onLogout }) => {
         setMobileOpen={setMobileMenuOpen}
       />
 
-      <main className="flex-1 md:pl-20 lg:pl-64 transition-all duration-300">
+      <main className="flex-1 md:pl-20 lg:pl-64 transition-all duration-300 overflow-x-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             {/* Primary Route Content */}
