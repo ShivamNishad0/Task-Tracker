@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   PieChart,
   Pie,
@@ -13,20 +13,32 @@ import {
   Legend,
 } from 'recharts';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { TrendingUp, ChevronLeft } from 'lucide-react';
+import { TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
+import {
+  filterExpensesByMonth,
+  formatMonthLabel,
+  getCurrentMonthKey,
+  shiftMonthKey,
+} from '../utils/taskUtils';
 
 const COLORS = ['#7c3aed', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'];
 
 const ExpenseChartPage = () => {
-  const { expenses = [] } = useOutletContext() || {};
+  const { expenses = [], budgets = {} } = useOutletContext() || {};
   const navigate = useNavigate();
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthKey);
 
-  const totalExpenses = expenses.reduce(
+  const monthExpenses = useMemo(
+    () => filterExpensesByMonth(expenses, selectedMonth),
+    [expenses, selectedMonth]
+  );
+
+  const totalExpenses = monthExpenses.reduce(
     (sum, exp) => sum + Number(exp.amount || 0),
     0
   );
-  const budget = parseFloat(localStorage.getItem('budget')) || 0;
+  const budget = Number(budgets[selectedMonth] || 0);
   const remainingBudget = Math.max(0, budget - totalExpenses);
   const budgetUsedPercentage =
     budget > 0 ? Math.min(999, (totalExpenses / budget) * 100).toFixed(1) : 0;
@@ -37,7 +49,7 @@ const ExpenseChartPage = () => {
   ];
 
   const categoryData = useMemo(() => {
-    const totals = expenses.reduce((acc, exp) => {
+    const totals = monthExpenses.reduce((acc, exp) => {
       const cat = exp.category || 'Other';
       acc[cat] = (acc[cat] || 0) + Number(exp.amount || 0);
       return acc;
@@ -50,7 +62,7 @@ const ExpenseChartPage = () => {
         ? ((value / totalExpenses) * 100).toFixed(1)
         : '0',
     }));
-  }, [expenses, totalExpenses]);
+  }, [monthExpenses, totalExpenses]);
 
   const monthlyData = useMemo(() => {
     const map = {};
@@ -80,19 +92,46 @@ const ExpenseChartPage = () => {
             </h1>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Total Spent: ${totalExpenses.toFixed(2)} · Budget: $
+            {formatMonthLabel(selectedMonth)} · Spent: ${totalExpenses.toFixed(2)} · Budget: $
             {budget.toFixed(2)} ({budgetUsedPercentage}% used)
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate('/expenses')}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:text-violet-700 transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back to Expenses
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+            <button
+              type="button"
+              onClick={() => setSelectedMonth((m) => shiftMonthKey(m, -1))}
+              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-900"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) =>
+                e.target.value && setSelectedMonth(e.target.value)
+              }
+              className="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 px-1 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setSelectedMonth((m) => shiftMonthKey(m, 1))}
+              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-900"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate('/expenses')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:text-violet-700 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back
+          </button>
+        </div>
       </div>
 
       {/* Budget Overview */}

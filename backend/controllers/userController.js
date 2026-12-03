@@ -359,3 +359,55 @@ export async function disconnectGmail(req, res) {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 }
+
+// ======================= Monthly Budgets =======================
+export async function getMonthlyBudgets(req, res) {
+  try {
+    const user = await userModel.findById(req.user._id || req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    const budgets = user.monthlyBudgets
+      ? Object.fromEntries(user.monthlyBudgets)
+      : {};
+    res.status(200).json({ success: true, budgets });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}
+
+export async function setMonthlyBudget(req, res) {
+  try {
+    const { month, amount } = req.body;
+    if (!month || !/^\d{4}-\d{2}$/.test(month)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid month (YYYY-MM) is required",
+      });
+    }
+    const num = Number(amount);
+    if (Number.isNaN(num) || num < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Budget amount must be 0 or greater",
+      });
+    }
+
+    const user = await userModel.findById(req.user._id || req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    if (!user.monthlyBudgets) {
+      user.monthlyBudgets = new Map();
+    }
+    user.monthlyBudgets.set(month, num);
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      budgets: Object.fromEntries(user.monthlyBudgets),
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}

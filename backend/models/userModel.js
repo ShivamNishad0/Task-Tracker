@@ -40,6 +40,11 @@ const userSchema = new mongoose.Schema({
         refreshToken: { type: String, default: '' },
         tokenExpiry: { type: Date, default: null },
         lastSyncedAt: { type: Date, default: null }
+    },
+    monthlyBudgets: {
+        type: Map,
+        of: Number,
+        default: {}
     }
 });
 

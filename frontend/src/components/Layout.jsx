@@ -13,8 +13,10 @@ import Sidebar from './Sidebar';
 import Chatbot from './Chatbot';
 import CommandPalette from './CommandPalette';
 import UnifiedCreateModal from './UnifiedCreateModal';
-import { tasksAPI, expensesAPI } from '../api/client';
+import { tasksAPI, expensesAPI, authAPI } from '../api/client';
 import {
+  filterExpensesByMonth,
+  getCurrentMonthKey,
   getWeeklyStats,
   isTaskCompleted,
   isTaskOverdue,
@@ -23,6 +25,14 @@ import {
 const Layout = ({ user = {}, onLogout }) => {
   const [tasks, setTasks] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [budgets, setBudgets] = useState(() => {
+    try {
+      const saved = localStorage.getItem('monthlyBudgets');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,6 +47,38 @@ const Layout = ({ user = {}, onLogout }) => {
       setExpenses(Array.isArray(data?.expenses) ? data.expenses : []);
     } catch (err) {
       console.error('Error loading expenses:', err);
+    }
+  }, []);
+
+  const fetchBudgets = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const { data } = await authAPI.getBudgets();
+      if (data?.success && data.budgets) {
+        setBudgets(data.budgets);
+        localStorage.setItem('monthlyBudgets', JSON.stringify(data.budgets));
+      }
+    } catch (err) {
+      console.error('Error loading budgets:', err);
+    }
+  }, []);
+
+  const saveMonthlyBudget = useCallback(async (month, amount) => {
+    const num = Number(amount) || 0;
+    setBudgets((prev) => {
+      const next = { ...prev, [month]: num };
+      localStorage.setItem('monthlyBudgets', JSON.stringify(next));
+      return next;
+    });
+    try {
+      const { data } = await authAPI.setBudget(month, num);
+      if (data?.success && data.budgets) {
+        setBudgets(data.budgets);
+        localStorage.setItem('monthlyBudgets', JSON.stringify(data.budgets));
+      }
+    } catch (err) {
+      console.error('Error saving budget:', err);
     }
   }, []);
 
@@ -72,7 +114,8 @@ const Layout = ({ user = {}, onLogout }) => {
   useEffect(() => {
     fetchTasks();
     fetchExpenses();
-  }, [fetchTasks, fetchExpenses]);
+    fetchBudgets();
+  }, [fetchTasks, fetchExpenses, fetchBudgets]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -186,6 +229,8 @@ const Layout = ({ user = {}, onLogout }) => {
                 context={{
                   tasks,
                   expenses,
+                  budgets,
+                  saveMonthlyBudget,
                   refreshTasks: fetchTasks,
                   refreshExpenses: fetchExpenses,
                   onLogout,
@@ -265,11 +310,13 @@ const Layout = ({ user = {}, onLogout }) => {
                     <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400 mb-1">
                       <Clock className="w-4 h-4" />
                       <span className="text-xs font-semibold text-violet-700 dark:text-violet-300">
-                        Spent
+                        This Month
                       </span>
                     </div>
                     <p className="text-xl font-bold text-violet-700 dark:text-violet-300 truncate">
-                      ${expenses.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(0)}
+                      ${filterExpensesByMonth(expenses, getCurrentMonthKey())
+                        .reduce((s, e) => s + Number(e.amount || 0), 0)
+                        .toFixed(0)}
                     </p>
                   </div>
                 </div>

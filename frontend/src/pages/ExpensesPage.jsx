@@ -9,26 +9,49 @@ import {
   Receipt,
   PieChart,
   Mail,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from 'lucide-react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import ExpenseItem from '../components/ExpenseItem';
 import ExpenseModel from '../components/ExpenseModel';
 import BankSyncModal from '../components/BankSyncModal';
+import {
+  filterExpensesByMonth,
+  formatMonthLabel,
+  getCurrentMonthKey,
+  shiftMonthKey,
+} from '../utils/taskUtils';
 
 const CATEGORIES = ['All', 'Food', 'Travel', 'Bills', 'Entertainment', 'Other'];
 
 const ExpensesPage = () => {
   const {
     expenses = [],
+    budgets = {},
+    saveMonthlyBudget = () => {},
     refreshExpenses = () => {},
     onLogout,
   } = useOutletContext() || {};
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthKey);
   const [showModal, setShowModal] = useState(false);
   const [showSyncModal, setShowSyncModal] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const budget = Number(budgets[selectedMonth] || 0);
+  const [budgetInput, setBudgetInput] = useState(
+    () => (budgets[selectedMonth] ? String(budgets[selectedMonth]) : '')
+  );
+
+  useEffect(() => {
+    setBudgetInput(budgets[selectedMonth] ? String(budgets[selectedMonth]) : '');
+  }, [selectedMonth, budgets]);
 
   useEffect(() => {
     const gmailParam = searchParams.get('gmail');
@@ -41,25 +64,22 @@ const ExpensesPage = () => {
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
-  const [categoryFilter, setCategoryFilter] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [budget, setBudget] = useState(
-    () => parseFloat(localStorage.getItem('budget')) || 0
-  );
-  const [budgetInput, setBudgetInput] = useState(
-    () => localStorage.getItem('budget') || ''
+
+  const monthExpenses = useMemo(
+    () => filterExpensesByMonth(expenses, selectedMonth),
+    [expenses, selectedMonth]
   );
 
   const totalSpent = useMemo(
-    () => expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0),
-    [expenses]
+    () => monthExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0),
+    [monthExpenses]
   );
 
   const remaining = budget > 0 ? budget - totalSpent : 0;
 
   const filteredExpenses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return expenses.filter((exp) => {
+    return monthExpenses.filter((exp) => {
       if (categoryFilter !== 'All' && exp.category !== categoryFilter) {
         return false;
       }
@@ -70,14 +90,14 @@ const ExpensesPage = () => {
       }
       return true;
     });
-  }, [expenses, categoryFilter, searchQuery]);
+  }, [monthExpenses, categoryFilter, searchQuery]);
 
-  const handleSaveBudget = (e) => {
+  const handleSaveBudget = async (e) => {
     e.preventDefault();
     const val = parseFloat(budgetInput);
     if (!Number.isNaN(val) && val >= 0) {
-      localStorage.setItem('budget', val.toString());
-      setBudget(val);
+      await saveMonthlyBudget(selectedMonth, val);
+      toast.success(`Budget updated for ${formatMonthLabel(selectedMonth)}`);
     }
   };
 
@@ -188,42 +208,76 @@ const ExpensesPage = () => {
             </div>
           </div>
           <p className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-            {expenses.length}
+            {monthExpenses.length}
           </p>
         </div>
       </div>
 
-      {/* Budget Setter */}
-      <form
-        onSubmit={handleSaveBudget}
-        className="flex flex-col sm:flex-row sm:items-center gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs"
-      >
-        <div className="flex-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Monthly Budget
-          </p>
-          <p className="text-xs text-slate-400">
-            Set a target to track remaining allowance
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={budgetInput}
-            onChange={(e) => setBudgetInput(e.target.value)}
-            placeholder="e.g., 1000"
-            className="w-36 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-violet-500"
-          />
+      {/* Month Selector & Monthly Budget Setter */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-5 flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
           <button
-            type="submit"
-            className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+            type="button"
+            onClick={() => setSelectedMonth((m) => shiftMonthKey(m, -1))}
+            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-violet-600"
+            aria-label="Previous month"
           >
-            Set Budget
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) =>
+                e.target.value && setSelectedMonth(e.target.value)
+              }
+              className="bg-transparent text-sm font-bold text-slate-800 dark:text-white focus:outline-none cursor-pointer"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSelectedMonth((m) => shiftMonthKey(m, 1))}
+            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-violet-600"
+            aria-label="Next month"
+          >
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
-      </form>
+
+        <form
+          onSubmit={handleSaveBudget}
+          className="lg:col-span-7 flex flex-col sm:flex-row sm:items-center gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs"
+        >
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+              Budget for {formatMonthLabel(selectedMonth)}
+            </p>
+            <p className="text-xs text-slate-400">
+              Tracked from the 1st of the month · Add or edit anytime
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={budgetInput}
+              onChange={(e) => setBudgetInput(e.target.value)}
+              placeholder="e.g., 1000"
+              className="w-32 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-violet-500"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 text-white text-xs font-semibold hover:opacity-90 transition-opacity shrink-0"
+            >
+              Save Budget
+            </button>
+          </div>
+        </form>
+      </div>
 
       {/* Search & Category Filter */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs">

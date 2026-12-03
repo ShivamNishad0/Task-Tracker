@@ -36,6 +36,9 @@ export const authAPI = {
       params: { origin: window.location.origin },
     }),
   disconnectGmail: () => apiClient.post('/api/user/gmail/disconnect'),
+  getBudgets: () => apiClient.get('/api/user/budgets'),
+  setBudget: (month, amount) =>
+    apiClient.put('/api/user/budgets', { month, amount }),
 };
 
 export const tasksAPI = {

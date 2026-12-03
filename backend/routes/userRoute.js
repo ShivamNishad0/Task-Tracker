@@ -15,7 +15,9 @@ import {
  gmailConnectUrl,
  gmailOAuthCallback,
  getGmailStatus,
- disconnectGmail
+ disconnectGmail,
+ getMonthlyBudgets,
+ setMonthlyBudget
 } from "../controllers/userController.js";
 
 import authMiddleware from "../middleware/auth.js";
@@ -42,5 +44,9 @@ userRouter.get('/gmail/connect', authMiddleware, gmailConnectUrl);
 userRouter.get('/gmail/callback', gmailOAuthCallback);
 userRouter.get('/gmail/status', authMiddleware, getGmailStatus);
 userRouter.post('/gmail/disconnect', authMiddleware, disconnectGmail);
+
+// Monthly Budget Routes
+userRouter.get('/budgets', authMiddleware, getMonthlyBudgets);
+userRouter.put('/budgets', authMiddleware, setMonthlyBudget);
 
 export default userRouter;

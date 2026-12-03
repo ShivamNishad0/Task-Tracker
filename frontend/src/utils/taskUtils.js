@@ -228,3 +228,39 @@ export const detectQuickAddIntent = (rawText) => {
     payload: parseNaturalLanguageTask(text),
   };
 };
+
+export const getCurrentMonthKey = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+};
+
+export const shiftMonthKey = (monthKey, delta) => {
+  const [y, m] = monthKey.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
+
+export const formatMonthLabel = (monthKey) => {
+  try {
+    const [y, m] = monthKey.split('-').map(Number);
+    return format(new Date(y, m - 1, 1), 'MMMM yyyy');
+  } catch {
+    return monthKey;
+  }
+};
+
+export const filterExpensesByMonth = (expenses = [], monthKey) => {
+  if (!monthKey) return expenses;
+  const [y, m] = monthKey.split('-').map(Number);
+  const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
+  const end = new Date(y, m, 0, 23, 59, 59, 999);
+
+  return expenses.filter((exp) => {
+    const raw = exp.date || exp.createdAt;
+    if (!raw) return false;
+    const d = new Date(raw);
+    return d >= start && d <= end;
+  });
+};

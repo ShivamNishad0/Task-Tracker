@@ -21,6 +21,8 @@ import KanbanBoard from '../components/KanbanBoard';
 import { tasksAPI, expensesAPI } from '../api/client';
 import {
   detectQuickAddIntent,
+  filterExpensesByMonth,
+  getCurrentMonthKey,
   getPriorityMeta,
   isTaskCompleted,
   isTaskOverdue,
@@ -40,6 +42,7 @@ const Dashboard = () => {
   const {
     tasks = [],
     expenses = [],
+    budgets = {},
     refreshTasks = () => {},
     refreshExpenses = () => {},
     onLogout,
@@ -78,19 +81,30 @@ const Dashboard = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const currentMonthKey = getCurrentMonthKey();
+
   const stats = useMemo(() => {
     const total = tasks.length;
     const completed = tasks.filter(isTaskCompleted).length;
     const pending = total - completed;
-    const totalSpent = expenses.reduce(
+    const monthExpenses = filterExpensesByMonth(expenses, currentMonthKey);
+    const totalSpent = monthExpenses.reduce(
       (sum, e) => sum + Number(e.amount || 0),
       0
     );
-    const budget = parseFloat(localStorage.getItem('budget')) || 0;
+    const budget = Number(budgets[currentMonthKey] || 0);
     const budgetLeft = budget > 0 ? budget - totalSpent : null;
 
-    return { total, completed, pending, totalSpent, budgetLeft, budget };
-  }, [tasks, expenses]);
+    return {
+      total,
+      completed,
+      pending,
+      totalSpent,
+      monthCount: monthExpenses.length,
+      budgetLeft,
+      budget,
+    };
+  }, [tasks, expenses, budgets, currentMonthKey]);
 
   const quickIntent = useMemo(
     () => detectQuickAddIntent(quickAddText),
@@ -190,9 +204,9 @@ const Dashboard = () => {
         'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
     },
     {
-      label: 'Total Spent',
+      label: 'Spent (This Month)',
       value: `$${stats.totalSpent.toFixed(2)}`,
-      sub: `${expenses.length} expenses`,
+      sub: `${stats.monthCount} expenses from 1st`,
       icon: Wallet,
       iconBg:
         'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
