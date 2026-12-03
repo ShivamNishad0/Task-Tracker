@@ -174,7 +174,7 @@ const extractPlainText = (payload) => {
 export const syncUserGmailExpenses = async (user) => {
   const accessToken = await getValidAccessToken(user);
   const query =
-    '(debited OR debit OR "spent on" OR spent OR paid OR UPI OR withdrawn OR purchase OR "Rs." OR INR) newer_than:31d';
+    '(debited OR debit OR "spent on" OR spent OR paid OR UPI OR withdrawn OR purchase OR "Rs." OR INR) -category:promotions -category:social -category:forums -in:spam -in:trash newer_than:31d';
 
   const messages = [];
   let pageToken = undefined;
@@ -214,6 +214,16 @@ export const syncUserGmailExpenses = async (user) => {
       `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}`,
       { headers: { Authorization: `Bearer ${accessToken}` } }
     );
+
+    const labels = msgRes.data.labelIds || [];
+    if (
+      labels.includes("CATEGORY_PROMOTIONS") ||
+      labels.includes("CATEGORY_SOCIAL") ||
+      labels.includes("CATEGORY_FORUMS") ||
+      labels.includes("SPAM")
+    ) {
+      continue;
+    }
 
     const headers = msgRes.data.payload?.headers || [];
     const subject =

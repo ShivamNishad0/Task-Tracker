@@ -39,9 +39,29 @@ const guessCategory = (text) => {
   return "Other";
 };
 
+const isPromotionalText = (text = "") => {
+  const lower = text.toLowerCase();
+  const strongPromo =
+    /\b(promo\s*code|coupon|discount|flat\s+\d+%|up\s*to\s*(rs\.?|inr|₹|\d+%)|upto\s*(rs\.?|inr|₹|\d+%)|claim\s+now|shop\s+now|order\s+now|apply\s+now|pre-approved|loan\s+offer|exclusive\s+offer|limited\s+(time|period)\s+offer|festive\s+sale|mega\s+sale|newsletter|unsubscribe\s+from\s+this\s+list|view\s+in\s+browser)\b/i.test(
+      lower
+    );
+  const hasExplicitBankDebit =
+    /\b(has\s+been\s+debited|debited\s+from|debited\s+by|a\/c|acct|account\s+no|upi\s+ref|utr|vpa|available\s+bal)\b/i.test(
+      lower
+    );
+
+  if (strongPromo && !hasExplicitBankDebit) return true;
+  if (/\bunsubscribe\b/i.test(lower) && !hasExplicitBankDebit) return true;
+  return false;
+};
+
 const regexFallbackParse = (subject = "", body = "", fallbackDate = null) => {
   const fullText = `${subject}\n${body}`.trim();
   const lower = fullText.toLowerCase();
+
+  if (isPromotionalText(fullText)) {
+    return { isDebit: false };
+  }
 
   // Reject pure credit / refund / OTP messages unless debit keywords also appear
   const hasDebit =
@@ -94,11 +114,15 @@ export const parseBankDebitEmail = async ({
   const fullText = `Subject: ${subject}\nBody: ${body}`.trim();
   if (!fullText) return { isDebit: false };
 
+  if (isPromotionalText(fullText)) {
+    return { isDebit: false };
+  }
+
   if (genAI) {
     try {
       const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-      const prompt = `Analyze this email/SMS alert and determine if it is a bank/card/UPI DEBIT (money spent/paid/withdrawn).
-If it is a credit, refund, OTP, or promotional message, return {"isDebit": false}.
+      const prompt = `Analyze this email/SMS alert and determine if it is a real bank/card/UPI DEBIT (money actually spent/paid/withdrawn).
+STRICTLY reject and return {"isDebit": false} for promotional, marketing, discount, offer, coupon, loan/credit-card ads, cashback offers, newsletters, credits, refunds, or OTPs.
 Otherwise, return ONLY valid JSON with:
 {
   "isDebit": true,
