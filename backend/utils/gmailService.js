@@ -174,25 +174,41 @@ const extractPlainText = (payload) => {
 export const syncUserGmailExpenses = async (user) => {
   const accessToken = await getValidAccessToken(user);
   const query =
-    '(debited OR debit OR "spent on" OR spent OR paid OR UPI OR withdrawn OR purchase OR "Rs." OR INR) newer_than:7d';
+    '(debited OR debit OR "spent on" OR spent OR paid OR UPI OR withdrawn OR purchase OR "Rs." OR INR) newer_than:31d';
 
-  const listRes = await axios.get(
-    "https://gmail.googleapis.com/gmail/v1/users/me/messages",
-    {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      params: { q: query, maxResults: 20 },
+  const messages = [];
+  let pageToken = undefined;
+
+  do {
+    const listRes = await axios.get(
+      "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        params: {
+          q: query,
+          maxResults: 500, // Gmail API max per page is 500
+          ...(pageToken ? { pageToken } : {}),
+        },
+      }
+    );
+
+    if (Array.isArray(listRes.data.messages)) {
+      messages.push(...listRes.data.messages);
     }
-  );
+    pageToken = listRes.data.nextPageToken;
+  } while (pageToken && messages.length < 1000);
 
-  const messages = listRes.data.messages || [];
+  const targetMessages = messages.slice(0, 1000);
+  const existingDocs = await Expense.find({
+    owner: user._id,
+    externalId: { $in: targetMessages.map((m) => m.id) },
+  }).select("externalId");
+  const existingSet = new Set(existingDocs.map((d) => d.externalId));
+
   let importedCount = 0;
 
-  for (const m of messages) {
-    const existing = await Expense.findOne({
-      owner: user._id,
-      externalId: m.id,
-    });
-    if (existing) continue;
+  for (const m of targetMessages) {
+    if (existingSet.has(m.id)) continue;
 
     const msgRes = await axios.get(
       `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}`,
@@ -231,5 +247,5 @@ export const syncUserGmailExpenses = async (user) => {
   user.gmailSync.lastSyncedAt = new Date();
   await user.save();
 
-  return { scanned: messages.length, imported: importedCount };
+  return { scanned: targetMessages.length, imported: importedCount };
 };
