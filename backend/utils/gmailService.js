@@ -139,32 +139,48 @@ const decodeBase64Url = (str = "") => {
   return Buffer.from(normalized, "base64").toString("utf8");
 };
 
+const stripHtml = (html = "") =>
+  html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 const extractPlainText = (payload) => {
   if (!payload) return "";
-  if (payload.mimeType === "text/plain" && payload.body?.data) {
-    return decodeBase64Url(payload.body.data);
-  }
-  if (Array.isArray(payload.parts)) {
-    for (const part of payload.parts) {
-      const text = extractPlainText(part);
-      if (text) return text;
+  let plain = "";
+  let html = "";
+
+  const walk = (node) => {
+    if (!node) return;
+    if (node.mimeType === "text/plain" && node.body?.data) {
+      plain += " " + decodeBase64Url(node.body.data);
+    } else if (node.mimeType === "text/html" && node.body?.data) {
+      html += " " + stripHtml(decodeBase64Url(node.body.data));
+    } else if (Array.isArray(node.parts)) {
+      node.parts.forEach(walk);
+    } else if (node.body?.data) {
+      html += " " + stripHtml(decodeBase64Url(node.body.data));
     }
-  }
-  if (payload.body?.data) {
-    return decodeBase64Url(payload.body.data).replace(/<[^>]+>/g, " ");
-  }
-  return "";
+  };
+
+  walk(payload);
+  const combined = (plain.trim() || html.trim()).replace(/\s+/g, " ").trim();
+  return combined;
 };
 
 export const syncUserGmailExpenses = async (user) => {
   const accessToken = await getValidAccessToken(user);
-  const query = '(debited OR "spent on" OR UPI OR withdrawn) newer_than:7d';
+  const query =
+    '(debited OR debit OR "spent on" OR spent OR paid OR UPI OR withdrawn OR purchase OR "Rs." OR INR) newer_than:7d';
 
   const listRes = await axios.get(
     "https://gmail.googleapis.com/gmail/v1/users/me/messages",
     {
       headers: { Authorization: `Bearer ${accessToken}` },
-      params: { q: query, maxResults: 15 },
+      params: { q: query, maxResults: 20 },
     }
   );
 
@@ -188,7 +204,9 @@ export const syncUserGmailExpenses = async (user) => {
       headers.find((h) => h.name.toLowerCase() === "subject")?.value || "";
     const dateHeader =
       headers.find((h) => h.name.toLowerCase() === "date")?.value || null;
-    const body = extractPlainText(msgRes.data.payload).slice(0, 2500);
+    const extracted = extractPlainText(msgRes.data.payload);
+    const snippet = msgRes.data.snippet || "";
+    const body = (extracted || snippet).slice(0, 2500);
 
     const parsed = await parseBankDebitEmail({
       subject,

@@ -45,12 +45,13 @@ const regexFallbackParse = (subject = "", body = "", fallbackDate = null) => {
 
   // Reject pure credit / refund / OTP messages unless debit keywords also appear
   const hasDebit =
-    /\b(debited|spent|paid|charged|withdrawn|deducted|purchase|txn|transaction)\b/i.test(
+    /\b(debit|debited|spent|paid|charged|withdrawn|deducted|purchase|purchased|sent|transferred|payment|upi\s*txn|transaction)\b/i.test(
       lower
     );
   const isPureCredit =
-    /\b(credited|deposited|refunded|cashback received)\b/i.test(lower) &&
-    !hasDebit;
+    /\b(credited|deposited|refunded|cashback received|received\s+rs|received\s+inr)\b/i.test(
+      lower
+    ) && !hasDebit;
 
   if (!hasDebit || isPureCredit) {
     return { isDebit: false };
