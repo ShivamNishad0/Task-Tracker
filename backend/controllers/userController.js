@@ -1,5 +1,10 @@
 import userModel from "../models/userModel.js"
 import crypto from "crypto"
+import {
+  getGmailAuthUrl,
+  handleGmailCallback,
+  isGoogleOAuthConfigured,
+} from "../utils/gmailService.js"
 import bcrypt from "bcrypt"
 import validator from "validator"
 import jwt from "jsonwebtoken"
@@ -286,6 +291,71 @@ export async function regenerateWebhookToken(req, res) {
     res.status(200).json({ success: true, webhookToken: user.emailWebhookToken });
   } catch (error) {
     console.log(error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}
+
+// ======================= Gmail OAuth Sync =======================
+export async function gmailConnectUrl(req, res) {
+  try {
+    const frontendOrigin = req.query.origin || req.headers.origin || "";
+    const url = getGmailAuthUrl(req.user._id || req.user.id, req, frontendOrigin);
+    res.status(200).json({ success: true, url });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+}
+
+export async function gmailOAuthCallback(req, res) {
+  try {
+    const { code, state, error } = req.query;
+    if (error || !code || !state) {
+      return res.redirect(
+        `${process.env.FRONTEND_URL || "https://trackerprojectt.netlify.app"}/expenses?gmail=error`
+      );
+    }
+    const redirectUrl = await handleGmailCallback(code, state, req);
+    res.redirect(redirectUrl);
+  } catch (err) {
+    console.error("Gmail OAuth callback error:", err.message);
+    res.redirect(
+      `${process.env.FRONTEND_URL || "https://trackerprojectt.netlify.app"}/expenses?gmail=error`
+    );
+  }
+}
+
+export async function getGmailStatus(req, res) {
+  try {
+    const user = await userModel.findById(req.user._id || req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    res.status(200).json({
+      success: true,
+      configured: isGoogleOAuthConfigured(),
+      connected: Boolean(user.gmailSync?.connected),
+      email: user.gmailSync?.email || "",
+      lastSyncedAt: user.gmailSync?.lastSyncedAt || null,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+}
+
+export async function disconnectGmail(req, res) {
+  try {
+    await userModel.findByIdAndUpdate(req.user._id || req.user.id, {
+      gmailSync: {
+        connected: false,
+        email: "",
+        accessToken: "",
+        refreshToken: "",
+        tokenExpiry: null,
+        lastSyncedAt: null,
+      },
+    });
+    res.status(200).json({ success: true, message: "Gmail disconnected" });
+  } catch (error) {
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 }

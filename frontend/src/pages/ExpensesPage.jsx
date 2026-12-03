@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Wallet,
   Plus,
@@ -10,7 +10,8 @@ import {
   PieChart,
   Mail,
 } from 'lucide-react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
 import ExpenseItem from '../components/ExpenseItem';
 import ExpenseModel from '../components/ExpenseModel';
 import BankSyncModal from '../components/BankSyncModal';
@@ -24,9 +25,22 @@ const ExpensesPage = () => {
     onLogout,
   } = useOutletContext() || {};
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [showModal, setShowModal] = useState(false);
   const [showSyncModal, setShowSyncModal] = useState(false);
+
+  useEffect(() => {
+    const gmailParam = searchParams.get('gmail');
+    if (gmailParam === 'connected') {
+      toast.success('Gmail connected! Bank debit auto-sync is now active.');
+      setShowSyncModal(true);
+      setSearchParams({}, { replace: true });
+    } else if (gmailParam === 'error') {
+      toast.error('Gmail connection failed. Please try again.');
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [budget, setBudget] = useState(
@@ -69,6 +83,7 @@ const ExpensesPage = () => {
 
   return (
     <div className="space-y-5">
+      <ToastContainer position="top-center" autoClose={3000} hideProgressBar />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
         <div>

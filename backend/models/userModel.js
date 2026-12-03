@@ -32,6 +32,14 @@ const userSchema = new mongoose.Schema({
         required: false,
         unique: true,
         sparse: true
+    },
+    gmailSync: {
+        connected: { type: Boolean, default: false },
+        email: { type: String, default: '' },
+        accessToken: { type: String, default: '' },
+        refreshToken: { type: String, default: '' },
+        tokenExpiry: { type: Date, default: null },
+        lastSyncedAt: { type: Date, default: null }
     }
 });
 

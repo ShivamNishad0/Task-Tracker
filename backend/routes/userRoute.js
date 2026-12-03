@@ -11,7 +11,11 @@ import {
  googleAuth,
  googleAuthCallback,
  getWebhookToken,
- regenerateWebhookToken
+ regenerateWebhookToken,
+ gmailConnectUrl,
+ gmailOAuthCallback,
+ getGmailStatus,
+ disconnectGmail
 } from "../controllers/userController.js";
 
 import authMiddleware from "../middleware/auth.js";
@@ -32,5 +36,11 @@ userRouter.put('/password', authMiddleware, updatePassword);
 userRouter.put('/profile/:id', authMiddleware, getUserProfile);
 userRouter.get('/webhook-token', authMiddleware, getWebhookToken);
 userRouter.post('/webhook-token/regenerate', authMiddleware, regenerateWebhookToken);
+
+// Gmail OAuth Sync Routes
+userRouter.get('/gmail/connect', authMiddleware, gmailConnectUrl);
+userRouter.get('/gmail/callback', gmailOAuthCallback);
+userRouter.get('/gmail/status', authMiddleware, getGmailStatus);
+userRouter.post('/gmail/disconnect', authMiddleware, disconnectGmail);
 
 export default userRouter;

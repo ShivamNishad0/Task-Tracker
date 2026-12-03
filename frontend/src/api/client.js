@@ -30,6 +30,12 @@ export const authAPI = {
   getWebhookToken: () => apiClient.get('/api/user/webhook-token'),
   regenerateWebhookToken: () =>
     apiClient.post('/api/user/webhook-token/regenerate'),
+  getGmailStatus: () => apiClient.get('/api/user/gmail/status'),
+  getGmailConnectUrl: () =>
+    apiClient.get('/api/user/gmail/connect', {
+      params: { origin: window.location.origin },
+    }),
+  disconnectGmail: () => apiClient.post('/api/user/gmail/disconnect'),
 };
 
 export const tasksAPI = {
@@ -50,6 +56,7 @@ export const expensesAPI = {
   remove: (id) => apiClient.delete(`/api/expenses/${id}/gp`),
   getSummary: () => apiClient.get('/api/expenses/summary'),
   importEmail: (payload) => apiClient.post('/api/expenses/import-email', payload),
+  syncGmail: () => apiClient.post('/api/expenses/sync-gmail'),
 };
 
 export default apiClient;

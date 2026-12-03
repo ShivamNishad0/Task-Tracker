@@ -68,7 +68,27 @@ const PrivacyPolicy = () => {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">7. Changes to This Policy</h2>
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">7. Google Gmail API &amp; Limited Use</h2>
+            <p className="text-gray-700 mb-4">
+              When you choose to connect your Gmail account, we request read-only access
+              (<code className="text-sm bg-gray-100 px-1.5 py-0.5 rounded">gmail.readonly</code>) solely to identify
+              bank/UPI debit transaction alerts and automatically log those expenses in your account.
+              We do not store full email bodies, sell your data, or use Gmail data for advertising.
+              Our use and transfer of information received from Google APIs adheres to the{' '}
+              <a
+                href="https://developers.google.com/terms/api-services-user-data-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-violet-600 underline"
+              >
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements. You can disconnect Gmail access at any time from the Expenses page.
+            </p>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">8. Changes to This Policy</h2>
             <p className="text-gray-700 mb-4">
               We may update this Privacy Policy from time to time. We will notify you of any
               changes by posting the new policy on this page.
@@ -76,7 +96,7 @@ const PrivacyPolicy = () => {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">8. Contact Us</h2>
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">9. Contact Us</h2>
             <p className="text-gray-700 mb-4">
               If you have any questions about this Privacy Policy, please contact us at:
             </p>

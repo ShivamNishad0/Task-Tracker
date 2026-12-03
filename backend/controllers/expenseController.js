@@ -1,6 +1,7 @@
 import Expense from "../middleware/expenseModel.js";
 import User from "../models/userModel.js";
 import { parseBankDebitEmail } from "../utils/bankEmailParser.js";
+import { syncUserGmailExpenses } from "../utils/gmailService.js";
 
 export async function createExpense(req, res) {
   try {
@@ -260,6 +261,29 @@ export const webhookImportExpense = async (req, res) => {
       expense: result.expense || null,
     });
   } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Sync expenses via connected Gmail OAuth
+export const syncGmailExpenses = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user || !user.gmailSync?.connected) {
+      return res.status(400).json({
+        success: false,
+        message: "Gmail is not connected. Please connect your Gmail first.",
+      });
+    }
+
+    const result = await syncUserGmailExpenses(user);
+    res.status(200).json({
+      success: true,
+      ...result,
+      message: `Scanned ${result.scanned} emails, imported ${result.imported} new debit(s).`,
+    });
+  } catch (error) {
+    console.error("Gmail sync error:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };
